@@ -2,6 +2,7 @@ import {
   Aside,
   Callout,
   Code,
+  EditorsNote,
   Em,
   EssayLayout,
   H2,
@@ -1582,7 +1583,103 @@ export function VerifiedCompute() {
         claim than the value kernel makes, and we track it as one.
       </P>
 
-      <P>Placeholder — continues at md line 801.</P>
+      <H2>What’s worth copying</H2>
+
+      <P>
+        If you take nothing else from this, take these three. One we
+        think is genuinely new. The other two are old results that agent
+        systems have not picked up yet, which is the more useful kind of
+        finding, because they are already known to work.
+      </P>
+
+      <P>
+        <Strong>Total-coverage proof-carrying artifacts.</Strong>{' '}
+        Classical PCC checks the claims a producer chose to make.
+        Enumerate the obligation universe from the object itself
+        instead, and silence becomes a failure rather than a gap. This
+        transfers to any agent-produced artifact where partial
+        verification is worthless: a regulatory filing, a config change
+        set, a migration, a deployment manifest.
+      </P>
+
+      <P>
+        <Strong>Anchor plus closed derivation calculus.</Strong> Pin one
+        region to source by a machine-checkable bijection, then admit
+        only derivations in a grammar you can re-execute. One anchor
+        covers an arbitrarily large derived region without growing the
+        TCB.
+      </P>
+
+      <P>
+        <Strong>Severity by fixability.</Strong> Grade every failure by
+        whether the party you are about to charge for it can actually
+        act on it: a hard failure a rebuild can fix, a soft one no
+        rebuild ever could, and never a false fail from the checker’s
+        own uncertainty. This is the cheapest of the three to implement,
+        and the one we most wish we had adopted before shipping a repair
+        loop, because it is the difference between a system that
+        converges and a system that spins.
+      </P>
+
+      <P>
+        All three share a discipline that is easy to state and hard to
+        hold:{' '}
+        <Strong>
+          choose the verifier that refuses more than it strictly must,
+          so that every bug in it biases toward over-quarantine.
+        </Strong>
+      </P>
+
+      <H2>Where this leaves us</H2>
+
+      <P>
+        We did not make the model reliable, and nothing above tries to.
+        What changed is what its unreliability can reach. Every figure
+        that leaves this system either has a host-side re-derivation
+        standing behind it or carries a label saying it does not, and
+        there is no third state.
+      </P>
+
+      <P>
+        That is a narrower claim than the one we set out to make. We
+        wanted the gate to withhold rather than label, and conjunctive
+        tiers priced that out, so part of the guarantee now rests on a
+        person reading a footer, which is a weaker place for it to rest
+        than a refusal. It is the honest description of what is
+        deployed rather than of what is designed, and the mistakes
+        above say both why we would still make that trade and what
+        would have to change for us to stop making it.
+      </P>
+
+      <P>
+        What we think transfers is not the spreadsheet machinery but the
+        inversion. Wherever a producer’s dominant failure is omission
+        rather than assertion, checking only what it declared leaves you
+        blind in exactly the region where it was careless. Enumerate the
+        obligations from the artifact instead, treat silence as a
+        failure of the proof rather than a gap in it, and carelessness
+        stops being invisible. Nothing in that argument is about
+        workbooks. It applies to a regulatory filing, a migration, a
+        change set, any artifact where partial verification is worth
+        close to nothing.
+      </P>
+
+      <P>
+        The number this post opened with is still the whole point. A
+        wrong ₹2.74 crore and a right one are indistinguishable at the
+        output layer, which means correctness cannot be recovered by
+        inspection afterwards; it has to be established before the
+        number exists, by something that does not share the producer’s
+        state, parser or arithmetic. Everything above is detail in
+        service of that one sentence.
+      </P>
+
+      <EditorsNote>
+        Architecture notes traced against the deployed tree, live across
+        ~130 profiles. Corrections and disagreements welcome,
+        particularly on the coverage-gate framing, which we believe
+        generalises well beyond spreadsheets.
+      </EditorsNote>
     </EssayLayout>
   );
 }
