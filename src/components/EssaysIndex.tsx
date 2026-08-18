@@ -16,17 +16,29 @@ type EssayCard = {
 
 const essays: EssayCard[] = [
   {
+    slug: 'verified-compute-v1',
+    index: '002',
+    title: 'Verified Compute',
+    italicized: ['Verified'],
+    description:
+      'A small trusted checker re-derives every figure from source, and counts what the model never declared as a failure rather than a gap — the confined sandbox, the verification kernel, and the eight things we got wrong on the way.',
+    authors: 'Siddhant Saxena · Ria Picardo · Sarthak Kapil',
+    date: 'August 2026',
+    reading: '40 min read',
+    card: '/essays/verified_compute_v1/card.png',
+    status: 'New',
+  },
+  {
     slug: 'non-compositionality-of-intelligence',
     index: '001',
-    title: 'On the Non-Compositionality of Intelligence',
-    italicized: ['Non-Compositionality', 'Intelligence'],
+    title: 'On the Non‑Compositionality of Intelligence',
+    italicized: ['Non‑Compositionality', 'Intelligence'],
     description:
       'A frontier-research note arguing that intelligence is non-compositional under externalization — that what we call “intelligent” stops being preserved when its constitutive operations are distributed across a model, an interpreter, a retriever, a filesystem, and an orchestration loop.',
     authors: 'Siddhant Saxena · Claude Opus 4.7',
     date: 'May 2026',
     reading: '38 min read',
     card: '/essays/non_compositionality_of_ii/essay1_card.png',
-    status: 'New',
   },
 ];
 
