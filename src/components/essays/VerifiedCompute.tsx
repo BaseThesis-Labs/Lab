@@ -18,6 +18,9 @@ import { ReferenceArchitecture } from './synth/ReferenceArchitecture';
 import { PipelineDiagram } from './synth/PipelineDiagram';
 import { ConfinementLayers } from './synth/ConfinementLayers';
 import { KernelDataflow } from './synth/KernelDataflow';
+import { MirrorFixpoint } from './synth/MirrorFixpoint';
+import { VerdictBlock } from './synth/VerdictBlock';
+import { EgressDecision } from './synth/EgressDecision';
 
 export function VerifiedCompute() {
   return (
@@ -915,7 +918,267 @@ export function VerifiedCompute() {
         would like to be told it.
       </Aside>
 
-      <P>Placeholder — continues at md line 460.</P>
+      <H2>The mirror construction</H2>
+
+      <P>
+        A four-function grammar sounds uselessly restrictive for a real
+        client workbook. It would be, except for one construction.
+      </P>
+
+      <MirrorFixpoint />
+
+      <P>
+        <Strong>Wall 1</Strong> proves that a hidden mirror tab inside the
+        artifact is a <Em>key-identity bijection</Em> onto the source
+        column: matched data-region row counts, set-equal keys in both
+        directions, per-key equality to the paisa. It refuses on uncached,
+        non-money, blank-key or duplicate-key rows. After Wall 1, those
+        mirror cells carry the <Strong>source</Strong> values, not the
+        artifact’s.
+      </P>
+
+      <P>
+        <Strong>Wall 2</Strong> runs a re-derivation fixpoint seeded from
+        those source-pinned values. A covered cell’s <Em>re-derived</Em>{' '}
+        value, never its cache, is threaded forward, so a forged cached
+        value disagrees and never grounds. A leaf not yet grounded in a
+        source-derived value never grounds.
+      </P>
+
+      <P>
+        A formula outside the grammar simply falls out of the covered set:
+        not evaluated, not guessed, and{' '}
+        <Strong>not removed from the obligation universe</Strong>. The
+        workbook still cannot be declared verified while it is untied.
+      </P>
+
+      <P>
+        Stated generally:{' '}
+        <Strong>
+          pin one region to source by a machine-checkable bijection, then
+          admit only derivations in a fragment the host can re-execute.
+        </Strong>{' '}
+        One anchor makes an arbitrarily large derived region verifiable,
+        transitively, without enlarging the TCB. It is the spreadsheet
+        instance of a trusted root plus a verified derivation chain.
+      </P>
+
+      <P>
+        The catch, which cost us a release, is in the next section: for a
+        while we made that mirror tab <Em>mandatory</Em>, and in doing so
+        let the verifier start dictating the shape of the deliverable.
+      </P>
+
+      <H2>The verdict conjunction</H2>
+
+      <P>
+        Beyond the value kernel there are further tiers: structural
+        identities (face-statement cells must be formulas, not hardcoded
+        literals), concept bindings (seven-field tuples on ties), declared
+        statement checks (host-recomputed accounting identities and
+        trial-balance coverage), a workbook contract, link preservation,
+        and an always-on sanity check we will come to in a moment.
+      </P>
+
+      <VerdictBlock />
+
+      <P>
+        Two structural consequences follow from conjunction. One is
+        welcome: because each term can only shrink the verified set, a new
+        tier is always safe to add. The other is the central operational
+        tension of the whole system, and we will come back to it, because
+        “safe to add” and “free to add” are not the same sentence.
+      </P>
+
+      <P>
+        One detail in the tiers is worth calling out as harness design.
+        When the statement checks fail because a formula cell has no
+        cached value, that is reclassified as an <Strong>environment</Strong>{' '}
+        condition, a missing recalculation engine, and explicitly does{' '}
+        <Em>not</Em> charge the model’s repair budget. A repair loop
+        converges only if blame is attributed correctly. Charge the model
+        for an environment fault and it thrashes; charge the environment
+        for a model fault and it never repairs.
+      </P>
+
+      <H3>The unconditional tier</H3>
+
+      <P>
+        Every tier described so far has a precondition. The structural
+        tier waits for a sheet name it recognises. The statement checks
+        wait for the model to declare that it wants them. That is an
+        uncomfortable property for a verifier, and it is one of the
+        mistakes below.
+      </P>
+
+      <P>
+        So the most recent tier has no precondition at all. It is always
+        on: no flag, no declaration, no per-cell ties, no formula
+        requirement, and it never writes to the workbook. It detects a
+        financial-statement workbook from its own shape, then checks the
+        two numbers that actually matter:
+      </P>
+
+      <List>
+        <Item>
+          <Strong>the balance sheet balances</Strong>: total assets against
+          total equity and liabilities, matched conservatively and
+          compared in strict decimal
+        </Item>
+        <Item>
+          <Strong>the trial balance nets to zero</Strong>
+        </Item>
+      </List>
+
+      <P>
+        That is a much weaker claim than the value kernel makes, and it
+        proves nothing about where any figure came from. But it fires on
+        every statement workbook we produce, including and especially the
+        ones where the model declared nothing at all. It catches the
+        failure that was otherwise shipping silently: a workbook whose
+        figures nobody could tie <Em>and</Em> whose balance sheet does not
+        balance.
+      </P>
+
+      <H3>Severity by fixability</H3>
+
+      <P>
+        The interesting part of that tier is not what it checks but how it
+        grades what it finds.
+      </P>
+
+      <P>
+        A rebuild can fix a balance sheet that does not balance while its
+        trial balance is clean. That is arithmetic the build got wrong. A
+        rebuild <Em>cannot</Em> fix a source trial balance that does not
+        net to zero; the client’s own data is unbalanced, and asking the
+        model to try again is asking it to launder someone else’s error.
+        Nor can it fix “I could not confidently locate the totals”, which
+        is the checker’s uncertainty, not the build’s fault.
+      </P>
+
+      <P>
+        So the first is a <Strong>hard</Strong> failure that fails the
+        verdict and is bounded by the attempt limit. The other two are{' '}
+        <Strong>soft</Strong>: surfaced to the user, never routed to
+        repair, never a false fail.
+      </P>
+
+      <P>
+        We arrived at this the expensive way. The tiers that caused our
+        worst verification loops were structural gates that a rebuild had
+        no power over, and the loop dutifully rebuilt anyway. The rule we
+        now hold to:{' '}
+        <Strong>
+          grade a failure by whether the party you are about to charge for
+          it can actually fix it.
+        </Strong>
+      </P>
+
+      <P>
+        There is a formal cousin. Gradual typing assigns <Em>blame</Em> to
+        the component whose contract was violated, so a failure names a
+        responsible party instead of merely occurring.
+      </P>
+
+      <Aside>
+        Wadler and Findler. “
+        <ItalicEm>Well-typed Programs Can’t Be Blamed.</ItalicEm>” ESOP
+        2009.
+      </Aside>
+
+      <P>
+        Applying blame calculus to an agent repair loop, deciding whose
+        budget a failed attempt should charge, appears to be unstudied,
+        which is odd, given that it decides whether the loop converges or
+        spins. A checker that reports severity by how much it dislikes
+        something, rather than by who can act on it, will build you an
+        infinite loop eventually.
+      </P>
+
+      <H3>Consistency versus coverage</H3>
+
+      <P>
+        The same tier gave us something we did not anticipate needing: a
+        workbook can now report <Em>internal consistency</Em> separately
+        from <Em>source coverage</Em>.
+      </P>
+
+      <P>
+        A statement workbook whose figures cannot be tied to source but
+        which balances internally is a meaningfully different object from
+        one that neither ties nor balances. Before, both were{' '}
+        <Code>[UNVERIFIED]</Code> and a reader could not tell them apart.
+        Since we cannot always block (see below), the least we can do is
+        make the label carry more than one bit.
+      </P>
+
+      <H2>Egress mediation</H2>
+
+      <EgressDecision />
+
+      <P>
+        Three branches: verified artifacts are copied into a durable
+        workspace directory; unverified ones may be released only if the
+        call asks <Em>and</Em> the profile permits, with a loud label;
+        otherwise quarantine.
+      </P>
+
+      <P>
+        <Strong>Authorisation is held in memory, for one turn.</Strong> Our
+        three send tools consult a guard that recognises a scratch path by
+        a component prefix in its resolved path, and admits it only if it
+        is present in a set the gate populated this turn.
+      </P>
+
+      <P>
+        <Strong>
+          The durable record of the same status is deliberately not
+          consulted
+        </Strong>
+        , because it lives under a root the model can write. A forged
+        entry would otherwise bless an untied artifact. That was the
+        security lesson of our durable-egress change, and it generalises:{' '}
+        <Em>a record is not a capability.</Em>
+      </P>
+
+      <P>
+        <Strong>A number can also leave in a sentence.</Strong> There is a
+        second egress boundary that is easy to forget, because it carries
+        no file. Unbacked money claims in the model’s own prose are
+        rewritten inline as unverified, with a host-minted footer, by the
+        same money engine that backs the kernel. Blocking the workbook
+        while the covering email states the figure in plain text would
+        have been a very expensive kind of theatre.
+      </P>
+
+      <H2>Evidence without authority</H2>
+
+      <P>
+        Every attempt is stored: the request, the frozen sources, the
+        declared expectations, the build script, the run log, the per-tier
+        verification object, the failures, the output. All under a
+        host-minted job id that is never a model-supplied filename.
+      </P>
+
+      <P>
+        And then the job record sets its own verified field to nothing on
+        load, with a comment saying why: it is display and diagnostics,
+        never trust. A resume reloads <Strong>inputs only</Strong> and
+        re-verifies from scratch against the frozen sources, so a forged
+        verified flag on disk authorises nothing.
+      </P>
+
+      <P>
+        <Strong>Persist everything; authorise nothing.</Strong> Most
+        systems cache the verdict. This one caches only the evidence. If
+        you build a long-horizon agent system, we think this is the single
+        cheapest correctness property you can adopt: make the durable
+        store a diagnostic artifact rather than a source of authority, and
+        re-establish authority in-process every time.
+      </P>
+
+      <P>Placeholder — continues at md line 606.</P>
     </EssayLayout>
   );
 }
