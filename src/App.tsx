@@ -14,6 +14,7 @@ import { Terms } from './components/Terms';
 import { WorkWithUs } from './components/WorkWithUs';
 import { EssaysIndex } from './components/EssaysIndex';
 import { NonCompositionality } from './components/essays/NonCompositionality';
+import { VerifiedCompute } from './components/essays/VerifiedCompute';
 
 function normalize(path: string) {
   return path.replace(/\/+$/, '').toLowerCase() || '/';
@@ -37,6 +38,7 @@ export default function App() {
   if (path === '/essays') return <EssaysIndex />;
   if (path === '/essays/non-compositionality-of-intelligence')
     return <NonCompositionality />;
+  if (path === '/essays/verified-compute-v1') return <VerifiedCompute />;
 
   return (
     <div className="relative">
