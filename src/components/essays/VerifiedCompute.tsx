@@ -14,6 +14,8 @@ import {
 } from './EssayLayout';
 import { CoverGraphic } from './synth/CoverGraphic';
 import { ReferenceArchitecture } from './synth/ReferenceArchitecture';
+import { PipelineDiagram } from './synth/PipelineDiagram';
+import { ConfinementLayers } from './synth/ConfinementLayers';
 
 export function VerifiedCompute() {
   return (
@@ -376,7 +378,278 @@ export function VerifiedCompute() {
         that can only make the verdict stricter.
       </P>
 
-      <P>Placeholder — continues at md line 204.</P>
+      <H2>The pipeline</H2>
+
+      <P>
+        Ten stages, top to bottom. The hatched band is the single stage at
+        which the model’s own code is running. Beside each stage is its
+        fail-closed exit, because in this system a refusal is the{' '}
+        <Em>designed</Em> outcome whenever a guarantee cannot be
+        established, not an error path bolted on afterwards.
+      </P>
+
+      <PipelineDiagram />
+
+      <P>
+        Three boundaries matter. At <Strong>sandbox entry</Strong>, the
+        model’s code and the host’s frozen snapshot pass into confinement.
+        At <Strong>sandbox exit</Strong>, artifact bytes come back out and
+        are treated as hostile input. At the{' '}
+        <Strong>egress boundary</Strong>, the verdict decides what may
+        reach a human.
+      </P>
+
+      <P>
+        Two things about the very first stage are worth more than they
+        look.
+      </P>
+
+      <P>
+        <Strong>When the boundary is off, the tool does not exist.</Strong>{' '}
+        The build tool is nested underneath the verification boundary. If
+        the verifier is disabled, the builder is not{' '}
+        <Em>refused at call time</Em>. It is absent from the model’s tool
+        list entirely. There is no state in which a model can execute
+        code here and have nothing check the result.
+      </P>
+
+      <Aside>
+        Removing the capability is a stronger guarantee than denying the
+        call, because it cannot be reached by a model that is creative
+        about arguments.
+      </Aside>
+
+      <P>
+        <Strong>
+          The turn is marked restricted before anything can fail.
+        </Strong>{' '}
+        The very first action, ahead of argument parsing, ahead of the
+        enablement check, ahead of any output, is to record that this
+        turn touched a finance verb. That ordering is deliberate. Every
+        subsequent failure path, including “the sandbox isn’t available”
+        and “no figure could be tied,” therefore inherits the restriction
+        rather than falling out of it. A guard you install <Em>after</Em>{' '}
+        the thing that might fail is not a guard; it is a wish.
+      </P>
+
+      <H2>Confinement</H2>
+
+      <P>
+        The first question, <Em>can this code cause harm</Em>, is the
+        well-trodden one, and most of what follows is ordinary
+        engineering. Two decisions are worth explaining: what we chose
+        not to reuse, and where we removed a capability instead of
+        policing it.
+      </P>
+
+      <P>
+        We did not route this through our general code-execution tool.
+        That tool’s child process inherits an import path pointing at the
+        live agent tree, which means a build script could import our own
+        modules and reach another tenant’s OAuth credentials. On a host
+        where one system user serves ~130 profiles, that is an
+        exfiltration seam, not a hypothetical.
+      </P>
+
+      <P>
+        It is also the leg of the problem worth attacking. Agent
+        exfiltration needs three things at once: access to private data,
+        exposure to untrusted content, and some way to talk to the
+        outside. Remove any one and the class closes, and the third is
+        the one you can delete structurally rather than police.
+      </P>
+
+      <ConfinementLayers />
+
+      <P>
+        A few details are worth pulling out, because they are the ones
+        that took real debugging.
+      </P>
+
+      <P>
+        <Strong>
+          The empty network namespace is the primary egress control.
+        </Strong>{' '}
+        The sandbox is created with a fresh network namespace and nothing
+        is put in it. There is no network device inside at all: not a
+        firewall, not a proxy allow-list, no device to misconfigure. This
+        is the oldest rule in confinement wearing modern clothes:
+        eliminate the channel, do not filter it.
+      </P>
+
+      <Aside>
+        Lampson, B. “
+        <ItalicEm>A Note on the Confinement Problem.</ItalicEm>” CACM
+        16(10), 1973 enumerates the channels and observes that
+        confinement means removing them. It also satisfies the hardest of
+        Anderson’s reference-monitor properties for free: complete
+        mediation is trivial when there is nothing left to mediate.
+      </Aside>
+
+      <P>
+        <Strong>
+          Sibling profile directories are not merely unreadable, they are
+          unnameable.
+        </Strong>
+      </P>
+
+      <Aside>
+        Exactly three binds exist: the sealed interpreter environment
+        read-only, the frozen sources read-only, and the turn’s output
+        directory read-write. Everything else is outside the mount
+        namespace.
+      </Aside>
+
+      <P>
+        <Strong>
+          The address-space limit sits <Em>under</Em> the memory ceiling.
+        </Strong>{' '}
+        The cgroup caps a little above where the in-process limit bites,
+        and that gap is deliberate. It is a <Em>diagnosability</Em>{' '}
+        choice, not a safety one.
+      </P>
+
+      <Aside>
+        Hitting the in-process limit first raises a clean, readable
+        out-of-memory error the model can repair against; hitting the
+        cgroup first produces a silent kill and no message at all. The
+        same instinct is why fork-bomb protection is a task limit plus
+        the process namespace rather than a per-user process limit, which
+        is system-wide and would break legitimate threaded builds.
+      </Aside>
+
+      <P>
+        <Strong>
+          The newer thread-clone returns “not implemented”, not “not
+          permitted”.
+        </Strong>
+      </P>
+
+      <Aside>
+        Deny it outright and the C library’s thread path fails, so
+        nothing threads. Return “not implemented” and it falls back to
+        the older call, which is allowed. That one-line distinction is
+        the difference between “threads don’t work in the sandbox” and
+        “threads work fine.” We found this the expensive way; it is in
+        fact a documented compatibility requirement, which is its own
+        small lesson about reading the sandboxing literature before
+        writing the sandbox.
+      </Aside>
+
+      <P>
+        <Strong>A filter that fails to compile refuses the spawn.</Strong>{' '}
+        The syscall belt is mandatory, not best-effort. If we cannot
+        install it, we do not run the build at all.
+      </P>
+
+      <H3>Source staging</H3>
+
+      <P>
+        Every declared source resolves through the workspace read-root. A
+        sibling path or a parent traversal is refused, and{' '}
+        <Strong>the bytes are never copied into the sandbox</Strong>.
+        Files land read-only.
+      </P>
+
+      <Aside>
+        A content sniff normalises a workbook that is really XLSX but
+        named <Code>.xls</Code>.
+      </Aside>
+
+      <P>
+        We also extract every formula in the source into a sidecar the
+        sandbox can read, capped at 500,000 cells against a hostile
+        workbook. This lets the model <Em>preserve</Em> a client’s
+        cross-sheet link structure instead of flattening it to values.
+        That extraction <Strong>fails open</Strong>: on any error it
+        returns nothing, because missing metadata must never block a
+        build.
+      </P>
+
+      <P>
+        One guard exists purely to stop laundering. Staging refuses a
+        previously produced artifact whose recorded status is not
+        verified, so you cannot feed an unverified figure into a second
+        build to wash it.
+      </P>
+
+      <H3>The artifact return path</H3>
+
+      <P>
+        The result crosses back as a file, not an inherited pipe. This
+        surprises people. The reasoning: the result is untrusted and
+        re-verified host-side <Em>regardless</Em>, so using a file
+        removes a fragile dependency on a descriptor surviving the exec.
+      </P>
+
+      <P>
+        The parent opens it without following symlinks (a child-planted
+        symlink at that path is refused, not dereferenced) and reads
+        under a hard size cap so a hostile result cannot exhaust the
+        parent.
+      </P>
+
+      <H3>Two confused deputies</H3>
+
+      <P>
+        The first is a <Strong>write</Strong>.
+      </P>
+
+      <Aside>
+        The shape is Hardy’s: a component with more authority than its
+        caller is induced to wield it on the caller’s behalf. Hardy, N. “
+        <ItalicEm>The Confused Deputy.</ItalicEm>” ACM SIGOPS Operating
+        Systems Review, 1988.
+      </Aside>
+
+      <P>
+        Recalculation shells out to headless LibreOffice, which converts
+        and moves the file in place. The name it operates on comes from
+        the <Em>child’s</Em> manifest. An absolute path, a parent
+        traversal, or an intermediate directory symlink could make that
+        in-place move overwrite a sibling profile’s workbook. Fix:
+        resolve the name through a descriptor-anchored open beneath the
+        output root first, and recalculate only the host-confirmed path.
+      </P>
+
+      <P>
+        The second is a <Strong>read</Strong>. A child-planted symlink
+        pointing at another profile’s token database would turn a naive
+        resolve-then-open into an exfiltration oracle. Fix: resolution
+        pinned beneath the root, then a copy <Strong>by descriptor</Strong>{' '}
+        into a host-private directory the child never had write access
+        to.
+      </P>
+
+      <Aside>
+        Symlink following disabled where the kernel supports it,
+        otherwise a portable component-by-component walk that rejects
+        parent traversal and raises on any symlink; then a check on the
+        open descriptor that it is a regular file.
+      </Aside>
+
+      <P>
+        Both fixes are one rule: <Strong>a name is not an authority.</Strong>{' '}
+        Handing a filename to a privileged component is designation.
+        Treating it as permission to act on whatever it resolves to is
+        the bug.
+      </P>
+
+      <Aside>
+        Miller, Yee and Shapiro. “
+        <ItalicEm>Capability Myths Demolished.</ItalicEm>” 2003. Their
+        phrase is “no designation without authority”. Anchoring on
+        descriptors is how you keep the two apart in a filesystem API
+        designed to conflate them.
+      </Aside>
+
+      <P>
+        When a path is refused, no byte is ever read from it. The refusal
+        is itself a conjunct of the final verdict, so a workbook that
+        could not be captured safely cannot be declared verified.
+      </P>
+
+      <P>Placeholder — continues at md line 335.</P>
     </EssayLayout>
   );
 }
