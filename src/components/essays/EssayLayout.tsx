@@ -10,7 +10,7 @@ type EssayMeta = {
   authors: string;
   date: string;
   reading: string;
-  cover: string;
+  cover: string | ReactNode;
   coverAlt?: string;
   epigraph?: { quote: string; cite: string };
 };
@@ -67,12 +67,16 @@ export function EssayLayout({
             )}
 
             <figure className="mt-12 overflow-hidden border border-ink-border">
-              <img
-                src={meta.cover}
-                alt={meta.coverAlt ?? ''}
-                className="block h-auto w-full"
-                loading="eager"
-              />
+              {typeof meta.cover === 'string' ? (
+                <img
+                  src={meta.cover}
+                  alt={meta.coverAlt ?? ''}
+                  className="block h-auto w-full"
+                  loading="eager"
+                />
+              ) : (
+                meta.cover
+              )}
             </figure>
           </header>
 
@@ -239,6 +243,26 @@ export function Callout({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
+}
+
+export function List({ children }: { children: ReactNode }) {
+  return (
+    <ul className="mt-6 list-disc space-y-2.5 pl-6 marker:text-ink-muted">
+      {children}
+    </ul>
+  );
+}
+
+export function OrderedList({ children }: { children: ReactNode }) {
+  return (
+    <ol className="mt-6 list-decimal space-y-2.5 pl-6 marker:font-mono marker:text-[13px] marker:text-ink-muted">
+      {children}
+    </ol>
+  );
+}
+
+export function Item({ children }: { children: ReactNode }) {
+  return <li className="pl-1 leading-[1.7]">{children}</li>;
 }
 
 export function ReferenceGroup({
