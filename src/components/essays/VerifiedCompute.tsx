@@ -12,6 +12,8 @@ import {
   List,
   OrderedList,
   P,
+  Ref,
+  ReferenceGroup,
   Strong,
 } from './EssayLayout';
 import { CoverGraphic } from './synth/CoverGraphic';
@@ -894,13 +896,9 @@ export function VerifiedCompute() {
 
       <P>
         Compare to classical proof-carrying code, which checks the claims
-        a producer <Em>chose</Em> to make.
+        a producer <Em>chose</Em> to make (Necula, G. C.,{' '}
+        <ItalicEm>Proof-Carrying Code</ItalicEm>, POPL 1997).
       </P>
-
-      <Aside>
-        Necula, G. C. “<ItalicEm>Proof-Carrying Code.</ItalicEm>” POPL,
-        1997.
-      </Aside>
 
       <P>
         Here the checker enumerates the obligation universe from the
@@ -1079,14 +1077,10 @@ export function VerifiedCompute() {
       <P>
         There is a formal cousin. Gradual typing assigns <Em>blame</Em> to
         the component whose contract was violated, so a failure names a
-        responsible party instead of merely occurring.
+        responsible party instead of merely occurring (Wadler and Findler,{' '}
+        <ItalicEm>Well-typed Programs Can’t Be Blamed</ItalicEm>, ESOP
+        2009).
       </P>
-
-      <Aside>
-        Wadler and Findler. “
-        <ItalicEm>Well-typed Programs Can’t Be Blamed.</ItalicEm>” ESOP
-        2009.
-      </Aside>
 
       <P>
         Applying blame calculus to an agent repair loop, deciding whose
@@ -1453,35 +1447,28 @@ export function VerifiedCompute() {
       <P>
         What would close it is a different kind of check, and the
         components already exist separately. Column-type detection infers
-        that a column <Em>is</Em> revenue rather than a tax rate.
-      </P>
-
-      <Aside>
-        Hulsebos et al. “
+        that a column <Em>is</Em> revenue rather than a tax rate (Hulsebos
+        et al.,{' '}
         <ItalicEm>
           Sherlock: A Deep Learning Approach to Semantic Data Type
-          Detection.
+          Detection
         </ItalicEm>
-        ” KDD 2019; Zhang et al. “<ItalicEm>Sato.</ItalicEm>” PVLDB
-        13(11), 2020; Suhara et al. “
+        , KDD 2019; Zhang et al., <ItalicEm>Sato</ItalicEm>, PVLDB 13(11),
+        2020; Suhara et al.,{' '}
         <ItalicEm>
-          Annotating Columns with Pre-trained Language Models.
+          Annotating Columns with Pre-trained Language Models
         </ItalicEm>
-        ” SIGMOD 2022.
-      </Aside>
+        , SIGMOD 2022).
+      </P>
 
       <P>
         Unit and dimension inference reads headers and flags combinations
-        that cannot be right.
-      </P>
-
-      <Aside>
-        Abraham, R. and Erwig, M. “
+        that cannot be right (Abraham, R. and Erwig, M.,{' '}
         <ItalicEm>
-          Automatic Detection of Dimension Errors in Spreadsheets.
+          Automatic Detection of Dimension Errors in Spreadsheets
         </ItalicEm>
-        ” Journal of Visual Languages and Computing 20(4), 2009.
-      </Aside>
+        , Journal of Visual Languages and Computing 20(4), 2009).
+      </P>
 
       <P>
         And the deployed, standardised version of the trick we are
@@ -1673,6 +1660,138 @@ export function VerifiedCompute() {
         state, parser or arithmetic. Everything above is detail in
         service of that one sentence.
       </P>
+
+      {/* References */}
+      <section className="mt-24 border-t border-ink-border pt-12">
+        <div className="micro-label">References</div>
+        <h2 className="mt-4 font-sans text-2xl font-medium tracking-tight text-ink-text">
+          Sources
+        </h2>
+
+        <ReferenceGroup title="Certifying algorithms and translation validation">
+          <Ref>
+            Blum, M. and Kannan, S.{' '}
+            <ItalicEm>Designing Programs that Check Their Work.</ItalicEm>{' '}
+            JACM 42(1), 1995.
+          </Ref>
+          <Ref>
+            McConnell, Mehlhorn, Näher and Schweitzer.{' '}
+            <ItalicEm>Certifying Algorithms.</ItalicEm> Computer Science
+            Review 5(2), 2011.
+          </Ref>
+          <Ref>
+            Leroy, X. <ItalicEm>A Formally Verified Compiler Back-End.</ItalicEm>{' '}
+            Journal of Automated Reasoning 43(4), 2009.
+          </Ref>
+          <Ref>Pnueli, Siegel and Singerman. TACAS 1998.</Ref>
+          <Ref>
+            Necula, G. C. <ItalicEm>Proof-Carrying Code.</ItalicEm> POPL,
+            1997.
+          </Ref>
+        </ReferenceGroup>
+
+        <ReferenceGroup title="Code actions and agent execution">
+          <Ref>
+            Wang et al.{' '}
+            <ItalicEm>
+              Executable Code Actions Elicit Better LLM Agents.
+            </ItalicEm>{' '}
+            ICML 2024.
+          </Ref>
+        </ReferenceGroup>
+
+        <ReferenceGroup title="Soundness, soundiness, and false-positive budgets">
+          <Ref>
+            Livshits et al.{' '}
+            <ItalicEm>In Defense of Soundiness: A Manifesto.</ItalicEm> CACM
+            58(2), 2015.
+          </Ref>
+          <Ref>
+            Bessey et al.{' '}
+            <ItalicEm>
+              A Few Billion Lines of Code Later: Using Static Analysis to
+              Find Bugs in the Real World.
+            </ItalicEm>{' '}
+            CACM 53(2), 2010.
+          </Ref>
+          <Ref>
+            Sadowski et al.{' '}
+            <ItalicEm>Tricorder: Building a Program Analysis Ecosystem.</ItalicEm>{' '}
+            ICSE-SEIP 2015.
+          </Ref>
+        </ReferenceGroup>
+
+        <ReferenceGroup title="Confinement and capability discipline">
+          <Ref>
+            Lampson, B. <ItalicEm>A Note on the Confinement Problem.</ItalicEm>{' '}
+            CACM 16(10), 1973.
+          </Ref>
+          <Ref>
+            Hardy, N. <ItalicEm>The Confused Deputy.</ItalicEm> ACM SIGOPS
+            Operating Systems Review, 1988.
+          </Ref>
+          <Ref>
+            Miller, Yee and Shapiro.{' '}
+            <ItalicEm>Capability Myths Demolished.</ItalicEm> 2003.
+          </Ref>
+          <Ref>
+            Agache et al.{' '}
+            <ItalicEm>
+              Firecracker: Lightweight Virtualization for Serverless
+              Applications.
+            </ItalicEm>{' '}
+            NSDI 2020.
+          </Ref>
+        </ReferenceGroup>
+
+        <ReferenceGroup title="Information flow and declassification">
+          <Ref>
+            Sabelfeld, A. and Myers, A. C.{' '}
+            <ItalicEm>Language-Based Information-Flow Security.</ItalicEm>{' '}
+            IEEE Journal on Selected Areas in Communications, 2003.
+          </Ref>
+          <Ref>
+            Sabelfeld, A. and Sands, D.{' '}
+            <ItalicEm>
+              Dimensions and Principles of Declassification.
+            </ItalicEm>{' '}
+            CSFW 2005.
+          </Ref>
+        </ReferenceGroup>
+
+        <ReferenceGroup title="Blame and semantic typing of data">
+          <Ref>
+            Wadler and Findler.{' '}
+            <ItalicEm>Well-typed Programs Can’t Be Blamed.</ItalicEm> ESOP
+            2009.
+          </Ref>
+          <Ref>
+            Hulsebos et al.{' '}
+            <ItalicEm>
+              Sherlock: A Deep Learning Approach to Semantic Data Type
+              Detection.
+            </ItalicEm>{' '}
+            KDD 2019.
+          </Ref>
+          <Ref>
+            Zhang et al. <ItalicEm>Sato.</ItalicEm> PVLDB 13(11), 2020.
+          </Ref>
+          <Ref>
+            Suhara et al.{' '}
+            <ItalicEm>
+              Annotating Columns with Pre-trained Language Models.
+            </ItalicEm>{' '}
+            SIGMOD 2022.
+          </Ref>
+          <Ref>
+            Abraham, R. and Erwig, M.{' '}
+            <ItalicEm>
+              Automatic Detection of Dimension Errors in Spreadsheets.
+            </ItalicEm>{' '}
+            Journal of Visual Languages and Computing 20(4), 2009.
+          </Ref>
+        </ReferenceGroup>
+      </section>
 
       <EditorsNote>
         Architecture notes traced against the deployed tree, live across
