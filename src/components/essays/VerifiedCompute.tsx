@@ -8,6 +8,7 @@ import {
   H3,
   ItalicEm,
   Item,
+  List,
   OrderedList,
   P,
   Strong,
@@ -16,6 +17,7 @@ import { CoverGraphic } from './synth/CoverGraphic';
 import { ReferenceArchitecture } from './synth/ReferenceArchitecture';
 import { PipelineDiagram } from './synth/PipelineDiagram';
 import { ConfinementLayers } from './synth/ConfinementLayers';
+import { KernelDataflow } from './synth/KernelDataflow';
 
 export function VerifiedCompute() {
   return (
@@ -649,7 +651,271 @@ export function VerifiedCompute() {
         could not be captured safely cannot be declared verified.
       </P>
 
-      <P>Placeholder — continues at md line 335.</P>
+      <H2>The verification kernel</H2>
+
+      <P>
+        Confinement bounds the blast radius. It says nothing about whether
+        the numbers are right. This half is where that question gets
+        answered, and where the inversion above stops being a doctrine and
+        becomes machinery.
+      </P>
+
+      <KernelDataflow />
+
+      <P>
+        One term first, because the rest of this section is built on it. A{' '}
+        <Strong>tie</Strong> is a per-cell provenance claim: a declaration
+        that the value in this artifact cell was derived from that region
+        of that source, by that operation. It is the certificate in the
+        certifying-algorithm sense. The model emits it alongside the
+        workbook, and it is never evidence; it only tells the checker where
+        to look.
+      </P>
+
+      <H3>Snapshot capture</H3>
+
+      <P>
+        <Strong>The model never supplies bytes.</Strong> It references
+        sources by a <Em>logical alias</Em>, and it never supplies a hash
+        either. It points at files the host froze. The host captures each
+        referenced file into a snapshot keyed by a content hash{' '}
+        <Em>it</Em> computed, then remaps every declared tie’s alias onto
+        that hash.
+      </P>
+
+      <P>
+        <Strong>Capture is a dual pass</Strong>: cached values first,
+        formula text and defined names second. An uncached cell is
+        recorded as <Em>absent</Em>, never as zero. Completeness is
+        checked by ordinal and column <Em>identity</Em>, not by count, and
+        the snapshot is structurally unusable until that check passes.
+      </P>
+
+      <Aside>
+        There is also an out-of-memory refusal raised <Em>before</Em>{' '}
+        dense allocation if declared dimensions exceed four million cells.
+      </Aside>
+
+      <P>
+        <Strong>Self-verification is unrepresentable.</Strong> Three
+        guards make sure “source” can never resolve to the artifact’s own
+        cells.
+      </P>
+
+      <Aside>
+        Artifact aliases are kept out of the resolver’s alias map, and
+        there are redundant refusals if a source hash turns up in the
+        captured-artifact set: one for per-cell ties, one for the mirror
+        construction.
+      </Aside>
+
+      <P>
+        Verifying a workbook against itself is not discouraged; it cannot
+        be expressed.
+      </P>
+
+      <H3>Declassification</H3>
+
+      <P>
+        There is exactly one route from untrusted to trusted, and it is
+        append-only and host-side. It stamps a kind of trust: <Em>derived</Em>,
+        where the host re-derived the value itself, or{' '}
+        <Em>asserted by source</Em>, where it could only read it.
+      </P>
+
+      <P>
+        Read as an information-flow system, the model operates entirely
+        inside a tainted label and there is exactly one declassification
+        point, which it cannot call.
+      </P>
+
+      <Aside>
+        Sabelfeld, A. and Myers, A. C. “
+        <ItalicEm>Language-Based Information-Flow Security.</ItalicEm>” IEEE
+        Journal on Selected Areas in Communications, 2003. What carries the
+        weight here is not the lattice but the arity: one declassifier,
+        host-side, append-only.
+      </Aside>
+
+      <P>
+        That is what “the host asserts” means mechanically rather than
+        rhetorically.
+      </P>
+
+      <P>
+        The declassification literature asks four questions of any release
+        point. They are worth answering in order, because a design that
+        cannot answer them is usually releasing more than it thinks:
+      </P>
+
+      <Aside>
+        Sabelfeld, A. and Sands, D. “
+        <ItalicEm>Dimensions and Principles of Declassification.</ItalicEm>”
+        CSFW 2005. Their non-occlusion principle is the sharpest test of
+        whether a single declassifier is genuinely single: no surrounding
+        code may mask what a release actually releases.
+      </Aside>
+
+      <List>
+        <Item>
+          <Strong>what</Strong>: only values the host re-derived for itself
+        </Item>
+        <Item>
+          <Strong>who</Strong>: the host; the model has no handle on the
+          function
+        </Item>
+        <Item>
+          <Strong>where</Strong>: one append-only call site
+        </Item>
+        <Item>
+          <Strong>when</Strong>: this turn, freshly computed, never
+          replayed from disk
+        </Item>
+      </List>
+
+      <P>
+        The fourth is the one systems quietly get wrong, and it has a
+        section of its own further down.
+      </P>
+
+      <H3>The decidable fragment</H3>
+
+      <P>
+        Host re-derivation is only possible over formulas the host can
+        itself evaluate. Our evaluator admits a deliberately decidable
+        fragment: pure arithmetic over cell references, and a whitelist of{' '}
+        <Strong>four functions</Strong>, <Code>SUM</Code>, <Code>MIN</Code>,{' '}
+        <Code>MAX</Code> and <Code>ABS</Code>.
+      </P>
+
+      <P>
+        Everything else refuses: defined names, barewords,
+        external-workbook references, non-artifact sheet references, every
+        unlisted function. Evaluation never falls back to reading the
+        grid. It refuses <Em>before</Em> evaluating on an absent leaf,
+        where the comment in our own source says “refusing to assume 0”,
+        and on self-reference, division by zero, and non-finite results.
+      </P>
+
+      <P>
+        Refusing to evaluate <Code>VLOOKUP</Code> is a <Strong>feature</Strong>.
+        Because a refusal can only over-quarantine, every defect in the
+        fragment is safe-side, and the TCB stays small enough to actually
+        audit. Every extension to the fragment enlarges the surface that
+        has to be correct. That trade should be made consciously, once,
+        rather than by accretion.
+      </P>
+
+      <H3>Strict-decimal arithmetic</H3>
+
+      <P>
+        Independent re-summation runs through a strict-decimal path
+        deliberately different from whatever the agent ran. Critically it
+        is <Strong>not reimplemented</Strong> for this purpose. It is
+        re-exported from our reconciliation harness, and the same engine
+        backs claim parsing and the egress gate’s second derivation, so
+        re-verification is never a weaker parallel path.
+      </P>
+
+      <P>It fails closed three ways:</P>
+
+      <List>
+        <Item>an uncached cell raises</Item>
+        <Item>
+          a value-bearing non-money cell (<Code>"n/a"</Code>, a
+          locale-ambiguous string) raises rather than being silently
+          treated as zero
+        </Item>
+        <Item>only a genuine blank contributes zero</Item>
+      </List>
+
+      <P>
+        Indian lakh/crore grouping is accepted. Accounting negatives are
+        accepted. <Code>9.999,50</Code> is rejected outright rather than
+        guessed at, because guessing wrong there is a 1000× error and we
+        have seen exactly that incident.
+      </P>
+
+      <H3>The coverage predicate</H3>
+
+      <P>
+        This is the part that is easy to under-read, so we will state it
+        as plainly as we can.
+      </P>
+
+      <P>
+        <Strong>
+          The obligation universe U is enumerated by the host, from the
+          artifact.
+        </Strong>{' '}
+        Not declared by the model. Every value-bearing cell across every
+        sheet, and the sheet set is host-derived, so a build carrying five
+        sheets while declaring one hides nothing.
+      </P>
+
+      <P>
+        A cell counts as value-bearing if its cached value parses as
+        money, <Strong>or</Strong> it is an uncached formula,{' '}
+        <Strong>or</Strong> it is an error string. Those last two must
+        stay in the universe, otherwise an untied formula figure rides
+        out.
+      </P>
+
+      <P>Consequences:</P>
+
+      <List>
+        <Item>
+          An{' '}
+          <Strong>
+            undeclared value cell is simply an uncovered cell
+          </Strong>
+          , and any uncovered cell fails the entire deliverable.
+        </Item>
+        <Item>
+          Only a tie the host re-derived for itself contributes coverage.
+          A cell that matched what the model claimed but could not be
+          traced to source, written but not tied, covers nothing.
+        </Item>
+        <Item>
+          An empty workbook is <Strong>not</Strong> a vacuous pass: the
+          gate requires a non-empty universe as well as no uncovered
+          cells.
+        </Item>
+        <Item>
+          A <Code>material</Code> scope flag reports its own coverage
+          separately while full-workbook coverage stays visible and still
+          governs. A scope flag can never shrink the host-owned universe.
+        </Item>
+      </List>
+
+      <P>
+        Compare to classical proof-carrying code, which checks the claims
+        a producer <Em>chose</Em> to make.
+      </P>
+
+      <Aside>
+        Necula, G. C. “<ItalicEm>Proof-Carrying Code.</ItalicEm>” POPL,
+        1997.
+      </Aside>
+
+      <P>
+        Here the checker enumerates the obligation universe from the
+        object itself. <Strong>
+          The producer’s silence is not a gap in the proof. It is a
+          failure of it.
+        </Strong>
+      </P>
+
+      <Aside>
+        We went looking for an existing name for this inversion and did
+        not find one. The closest deployed analogue we know is XBRL’s
+        notion of a complete calculation set, where the context required
+        for a statement is taken to contain every fact needed to make its
+        calculations complete. If it has a name in the literature, we
+        would like to be told it.
+      </Aside>
+
+      <P>Placeholder — continues at md line 460.</P>
     </EssayLayout>
   );
 }
