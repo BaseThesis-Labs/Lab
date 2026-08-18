@@ -896,8 +896,7 @@ export function VerifiedCompute() {
 
       <P>
         Compare to classical proof-carrying code, which checks the claims
-        a producer <Em>chose</Em> to make (Necula, G. C.,{' '}
-        <ItalicEm>Proof-Carrying Code</ItalicEm>, POPL 1997).
+        a producer <Em>chose</Em> to make.
       </P>
 
       <P>
@@ -1077,9 +1076,7 @@ export function VerifiedCompute() {
       <P>
         There is a formal cousin. Gradual typing assigns <Em>blame</Em> to
         the component whose contract was violated, so a failure names a
-        responsible party instead of merely occurring (Wadler and Findler,{' '}
-        <ItalicEm>Well-typed Programs Can’t Be Blamed</ItalicEm>, ESOP
-        2009).
+        responsible party instead of merely occurring.
       </P>
 
       <P>
@@ -1447,27 +1444,12 @@ export function VerifiedCompute() {
       <P>
         What would close it is a different kind of check, and the
         components already exist separately. Column-type detection infers
-        that a column <Em>is</Em> revenue rather than a tax rate (Hulsebos
-        et al.,{' '}
-        <ItalicEm>
-          Sherlock: A Deep Learning Approach to Semantic Data Type
-          Detection
-        </ItalicEm>
-        , KDD 2019; Zhang et al., <ItalicEm>Sato</ItalicEm>, PVLDB 13(11),
-        2020; Suhara et al.,{' '}
-        <ItalicEm>
-          Annotating Columns with Pre-trained Language Models
-        </ItalicEm>
-        , SIGMOD 2022).
+        that a column <Em>is</Em> revenue rather than a tax rate.
       </P>
 
       <P>
         Unit and dimension inference reads headers and flags combinations
-        that cannot be right (Abraham, R. and Erwig, M.,{' '}
-        <ItalicEm>
-          Automatic Detection of Dimension Errors in Spreadsheets
-        </ItalicEm>
-        , Journal of Visual Languages and Computing 20(4), 2009).
+        that cannot be right.
       </P>
 
       <P>
