@@ -1178,7 +1178,411 @@ export function VerifiedCompute() {
         re-establish authority in-process every time.
       </P>
 
-      <P>Placeholder — continues at md line 606.</P>
+      <H2>Mistakes and open problems</H2>
+
+      <P>
+        We would rather write this section than have someone else write it
+        about us.
+      </P>
+
+      <H3>Conjunctive false refusal</H3>
+
+      <P>
+        Eight independent conjuncts must all hold. Each is individually safe
+        to add. That is the seductive part, and it is true. But if each
+        passes 90% of <Em>legitimate</Em> builds, the conjunction passes
+        about 43%.
+      </P>
+
+      <P>
+        This is not hypothetical. We added an always-on self-audit tier and
+        reverted it a week later after it caused diagnostic-workbook loops
+        on a real MIS build. On the pilot profile we switched off{' '}
+        <Em>both</Em> the link-preservation gate and repair-until-verified
+        after they interlocked over a source carrying 1,404 cross-sheet
+        links.
+      </P>
+
+      <Aside>
+        The link gate fired on the model’s inspection builds, and the repair
+        loop trapped it re-running each failed inspection.
+      </Aside>
+
+      <P>
+        We could have read this off a shelf. Static analysis learned it
+        commercially two decades ago: past roughly a{' '}
+        <Strong>30% false-positive rate</Strong> developers stop believing
+        the tool, real findings get lost among the false ones, and low trust
+        makes the next genuine finding easier to wave away as noise.
+      </P>
+
+      <Aside>
+        Bessey et al. “
+        <ItalicEm>
+          A Few Billion Lines of Code Later: Using Static Analysis to Find
+          Bugs in the Real World.
+        </ItalicEm>
+        ” CACM 53(2), 2010. That is Coverity’s own stated tolerance, and
+        among the best-evidenced numbers in software engineering.
+        Third-party surveys put the abandonment band lower, at 10–20%; plan
+        against the lower one.
+      </Aside>
+
+      <P>
+        What worked there was not better checkers. It was to stop gating:
+        surface findings at the moment of change as advisory annotations
+        with a feedback loop, and delete any analysis that overruns its
+        false-positive budget.
+      </P>
+
+      <Aside>
+        Sadowski et al. “
+        <ItalicEm>
+          Tricorder: Building a Program Analysis Ecosystem.
+        </ItalicEm>
+        ” ICSE-SEIP 2015. Meta’s Infer deployment reports the same
+        conclusion under the name diff-time deployment.
+      </Aside>
+
+      <P>
+        Our current resolution is to leave unverified release enabled
+        across the fleet. The honest reading:{' '}
+        <Strong>
+          for the artifact path, the gate currently functions as a
+          labeller rather than a blocker.
+        </Strong>{' '}
+        A workbook that cannot be tied is delivered with a loud unverified
+        label rather than withheld.
+      </P>
+
+      <P>
+        That may well be the right product call: a workbook that doesn’t
+        match the client’s template is worthless regardless of its
+        provenance footer. But it relocates part of the guarantee from the
+        mechanism to a human reading a label, and it should be said out
+        loud rather than assumed.
+      </P>
+
+      <Aside>
+        The prose surface is unaffected: unbacked money claims in the
+        covering message are still rewritten inline.
+      </Aside>
+
+      <P>
+        The general law, for anyone building something similar:{' '}
+        <Strong>
+          every tier you AND into a verdict must be near-perfectly precise
+          on legitimate inputs, or the aggregate false-refusal rate forces
+          a release valve, and the release valve dissolves the guarantee
+          you built the tiers for.
+        </Strong>
+      </P>
+
+      <P>
+        There is a better discipline available than the one we are
+        practising, and it comes from the same place: choose the
+        incompletenesses deliberately and write them down, instead of
+        discovering them as production incidents.
+      </P>
+
+      <Aside>
+        The soundiness argument again: name the core you actually hold
+        rather than the one you would like to claim. Our version would be
+        a written statement of which tiers are permitted to refuse a
+        legitimate build and why, rather than a fleet flag that switches
+        the question off.
+      </Aside>
+
+      <H3>The verifier shaped the artifact</H3>
+
+      <P>This is the mistake we would most like other people to avoid.</P>
+
+      <P>
+        The mirror construction is genuinely good. It is also{' '}
+        <Em>convenient for the checker</Em>, and we made it structural: for
+        a period, a statement workbook had to carry our audit tabs (the
+        hidden mirror, a normalised trial balance, a quality-check sheet)
+        or it failed the structural tier outright.
+      </P>
+
+      <P>
+        Consider what that means for a user who uploads their own template
+        and asks for it filled in. The workbook they receive either has
+        extra tabs they did not ask for, or the system reports their own
+        template as failing verification. Neither is a defensible answer.
+        The verifier had quietly stopped verifying the artifact the user
+        wanted and started verifying the artifact it preferred.
+      </P>
+
+      <P>
+        We backed it out. Those tabs are now optional, their absence never
+        fails the gate, and the build instruction says in as many words
+        never to restructure the user’s template to satisfy verification.
+        The anti-fabrication checks that actually protect the number, the
+        hardcoded-literal check and the coverage gate, were untouched by
+        the change, which is the tell that the requirement was never
+        load-bearing for correctness in the first place.
+      </P>
+
+      <P>
+        What we lost is real. A template-matched workbook of live
+        cross-sheet formulas, with no cached values and no mirror to
+        anchor them, passes the structural tier and fails coverage. It
+        ships labelled unverified. The honest framing is that we traded a
+        verification we could enforce for a deliverable the user could
+        actually use, and we would make the same trade again, but it
+        should be a trade you make deliberately, not one you discover.
+      </P>
+
+      <H3>Inert declarations</H3>
+
+      <P>
+        For a while the model could declare a verification contract for
+        its workbook and have it recorded, telemetered, surfaced, and
+        drive no verifier whatsoever. It was inert metadata that looked
+        exactly like assurance.
+      </P>
+
+      <P>
+        The worse half: an <Em>empty</Em> contract reported as verified.
+        Nothing had been checked, nothing had been declared, and the
+        result read as a pass.
+      </P>
+
+      <P>
+        Both are fixed. A declared contract now compiles into the checks
+        that actually run, and an undeclared one reports “no contract
+        declared” rather than “verified”. But the class of bug is worth
+        naming, because it is easy to ship and hard to see.{' '}
+        <Strong>
+          If a declaration does not mechanically cause a check to execute,
+          it is not documentation. It is a false positive with a schema.
+        </Strong>{' '}
+        The test is one you can run against your own system this
+        afternoon: delete the verifier and see whether anything in the
+        output changes.
+      </P>
+
+      <H3>Discretionary obligations</H3>
+
+      <P>
+        Sort the tiers by what activates them and it is uncomfortable
+        reading:
+      </P>
+
+      <List>
+        <Item>
+          <Strong>always-on and unavoidable</Strong>: the sandbox, the
+          diagnostic guard, capture refusals, the coverage gate, and now
+          the statement sanity check
+        </Item>
+        <Item>
+          <Strong>name-triggered</Strong>: the structural tier activates
+          on a sheet-name heuristic. A client template with tabs called{' '}
+          <Em>Summary</Em>, <Em>Working</Em>, <Em>Sheet1</Em> is not
+          applicable, and the hardcoded-literal check never runs
+        </Item>
+        <Item>
+          <Strong>model-opt-in</Strong>: artifact contracts, the formula
+          scan, trial-balance coverage and declared identities
+        </Item>
+        <Item>
+          <Strong>switched off in production</Strong>: concept strictness,
+          link preservation, repair-until-verified
+        </Item>
+        <Item>
+          <Strong>model-requested</Strong>: unverified release requires
+          the call to ask for it
+        </Item>
+      </List>
+
+      <P>
+        The genuinely unavoidable core is shorter than the tier map
+        suggests. The coverage gate is still strong on its own. It is
+        what makes an undeclared figure a <Em>failure</Em> rather than an{' '}
+        <Em>omission</Em>, and the always-on sanity tier moved one real
+        check out of the opt-in column. But the surrounding tiers remain
+        closer to opt-in assurance than enforcement.
+      </P>
+
+      <P>
+        The lesson we are carrying into our next system:{' '}
+        <Strong>
+          derive the required verification from the declared effect of
+          the step, host-side. Never let the agent choose which check
+          applies to it.
+        </Strong>
+      </P>
+
+      <H3>Semantic mapping is unchecked</H3>
+
+      <P>
+        A per-cell tie proves faithfulness to source. It does not prove
+        the figure was mapped to the right line. Labels, captions and
+        period headers are not value cells, so they are outside the
+        obligation universe entirely. A figure correctly tied to source
+        and sitting under the wrong caption verifies cleanly.
+      </P>
+
+      <P>
+        When we first wrote this section, the fix was a proposal. An
+        accounting identity cannot hold if a balance was classified into
+        the wrong bucket, however faithfully each figure was copied;
+        assets = liabilities + equity is a semantic check wearing
+        arithmetic clothes. Making those identities host-inferred rather
+        than conditional on a key the model chose to declare was, we
+        said, the highest-leverage change available to us.
+      </P>
+
+      <P>
+        We built it (that is the unconditional tier above) and it did
+        what we hoped. It converted an opt-in assurance into an enforced
+        one without adding a new trusted component, because the
+        arithmetic was already there.
+      </P>
+
+      <P>
+        It is worth being precise about what it did <Em>not</Em> do. It
+        catches a misclassification that unbalances the sheet. It does
+        not catch a mislabelled figure that still balances, and it says
+        nothing about periods or captions at all. The gap narrowed; it
+        did not close.
+      </P>
+
+      <P>
+        What would close it is a different kind of check, and the
+        components already exist separately. Column-type detection infers
+        that a column <Em>is</Em> revenue rather than a tax rate.
+      </P>
+
+      <Aside>
+        Hulsebos et al. “
+        <ItalicEm>
+          Sherlock: A Deep Learning Approach to Semantic Data Type
+          Detection.
+        </ItalicEm>
+        ” KDD 2019; Zhang et al. “<ItalicEm>Sato.</ItalicEm>” PVLDB
+        13(11), 2020; Suhara et al. “
+        <ItalicEm>
+          Annotating Columns with Pre-trained Language Models.
+        </ItalicEm>
+        ” SIGMOD 2022.
+      </Aside>
+
+      <P>
+        Unit and dimension inference reads headers and flags combinations
+        that cannot be right.
+      </P>
+
+      <Aside>
+        Abraham, R. and Erwig, M. “
+        <ItalicEm>
+          Automatic Detection of Dimension Errors in Spreadsheets.
+        </ItalicEm>
+        ” Journal of Visual Languages and Computing 20(4), 2009.
+      </Aside>
+
+      <P>
+        And the deployed, standardised version of the trick we are
+        already using is XBRL’s calculation linkbase, where a parent
+        concept must equal the weighted sum of its children.
+      </P>
+
+      <Aside>
+        XBRL US Data Quality Committee rule DQC_0118. The part worth
+        stealing is not the arithmetic but the applicability: the rule
+        keys on the definition linkbase rather than on labels the filer
+        controls, so you cannot escape it by renaming a statement, which
+        is the exact fix for our own name-triggered tier above.
+      </Aside>
+
+      <P>
+        We have assembled none of it. It is the direction with the most
+        left in it.
+      </P>
+
+      <H3>Recalculation</H3>
+
+      <P>
+        One headless LibreOffice, and uncached formulas are named in our
+        own source as the <Em>common</Em> shape of a client MIS workbook.
+      </P>
+
+      <Aside>
+        The comment reads: “last month uncached, prior months cached.”
+      </Aside>
+
+      <P>
+        A formula cell with no cached value is treated as uncached
+        everywhere downstream: unverified in a tie, raises in a re-sum,
+        fails the identity check closed.
+      </P>
+
+      <P>
+        Which means fleet verified-rate is gated in part on a headless
+        conversion succeeding. Fixing recalc reliability is almost
+        certainly a bigger lever on verified output than any new
+        verification tier we could write.
+      </P>
+
+      <H3>Process isolation, not a VM</H3>
+
+      <P>
+        The sandbox above is a process jail: namespaces, a syscall
+        filter, a cgroup. It is not a virtual machine. The honest summary
+        of current practice is that process isolation is excellent
+        defence in depth, and that a hardware boundary is the right{' '}
+        <Em>primary</Em> boundary wherever the code being run should be
+        treated as adversarial. That is why the platforms running
+        arbitrary third-party agent code have converged on microVMs.
+      </P>
+
+      <Aside>
+        Agache et al. “
+        <ItalicEm>
+          Firecracker: Lightweight Virtualization for Serverless
+          Applications.
+        </ItalicEm>
+        ” NSDI 2020. Boot to guest init in about a tenth of a second,
+        with single-digit-megabyte overhead per VM, is what turned
+        per-task microVMs from aspiration into a line item.
+      </Aside>
+
+      <P>
+        Our code is written by our own model rather than uploaded by a
+        stranger, which is a weaker adversary. It is not <Em>no</Em>{' '}
+        adversary. The model reads client workbooks, and a client
+        workbook is untrusted input. The distance between “our model
+        wrote this build script” and “an attacker wrote it” is one
+        successful injection, and on a host where one system user serves
+        ~130 profiles a kernel escape is cross-tenant.
+      </P>
+
+      <P>
+        We are not treating that as settled. It is the largest guarantee
+        in the design that we have argued for rather than bought.
+      </P>
+
+      <H3>Positional, not unforgeable</H3>
+
+      <P>
+        A workspace artifact isn’t a scratch path, so the scratch guard
+        doesn’t apply to it. It leaves through the ordinary read gate.
+        For durable artifacts the property has therefore moved from{' '}
+        <Em>is in the verified set</Em> to{' '}
+        <Em>is in the right directory</Em>. Verified and
+        labelled-unverified copies both live there, and the record that
+        distinguishes them binds status to a hash of the path rather than
+        of the bytes.
+      </P>
+
+      <P>
+        Not a live hole: scratch is still governed by the in-memory set,
+        and unverified releases are labelled. But it is a weaker kind of
+        claim than the value kernel makes, and we track it as one.
+      </P>
+
+      <P>Placeholder — continues at md line 801.</P>
     </EssayLayout>
   );
 }
