@@ -23,20 +23,32 @@ export function Hero() {
       </div>
 
       <div className="container-x relative flex min-h-[100svh] flex-col justify-between pb-14 pt-28 md:pt-36">
-        <div className="max-w-5xl">
+        <div className="max-w-6xl">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.1, ease: [0.2, 0.7, 0.2, 1] }}
-            className="text-balance font-sans text-display font-medium text-ink-text"
+            className="[text-wrap:balance] font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-ink-text xl:[text-wrap:auto]"
           >
-            {site.hero.headline.split(/(frontier|intelligence)/g).map((chunk, i) =>
-              chunk === 'frontier' || chunk === 'intelligence' ? (
-                <em key={i} className="font-serif italic text-accent">{chunk}</em>
-              ) : (
-                <span key={i}>{chunk}</span>
-              ),
-            )}
+            {site.hero.headline.split('\n').map((line, li) => (
+              <span key={li}>
+                {li > 0 && (
+                  <>
+                    {' '}
+                    <br className="hidden xl:block" />
+                  </>
+                )}
+                {line.split(/(frontier|intelligence)/g).map((chunk, i) =>
+                  chunk === 'frontier' || chunk === 'intelligence' ? (
+                    <em key={i} className="font-serif italic text-accent">
+                      {chunk}
+                    </em>
+                  ) : (
+                    <span key={i}>{chunk}</span>
+                  ),
+                )}
+              </span>
+            ))}
           </motion.h1>
 
           <motion.p

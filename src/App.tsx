@@ -9,6 +9,7 @@ import { Nav } from './components/Nav';
 import { Privacy } from './components/Privacy';
 import { Products } from './components/Products';
 import { Research } from './components/Research';
+import { WhyNotLLM } from './components/WhyNotLLM';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Terms } from './components/Terms';
 import { WorkWithUs } from './components/WorkWithUs';
@@ -50,6 +51,7 @@ export default function App() {
         <Marquee />
         <Manifesto />
         <Products />
+        <WhyNotLLM />
         <Research />
         <Fund />
         <WorkWithUs />

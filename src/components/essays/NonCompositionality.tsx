@@ -33,8 +33,8 @@ export function NonCompositionality() {
     <EssayLayout
       meta={{
         index: '001',
-        title: 'On the Non-Compositionality of Intelligence',
-        italicized: ['Non-Compositionality', 'Intelligence'],
+        title: 'On the Non‑Compositionality of Intelligence',
+        italicized: ['Non‑Compositionality', 'Intelligence'],
         authors: 'Siddhant Saxena · @sidgraph · Claude Opus 4.7',
         date: 'May 2026',
         reading: '32 min read',
