@@ -7,6 +7,7 @@ import { Manifesto } from './components/Manifesto';
 import { Marquee } from './components/Marquee';
 import { Nav } from './components/Nav';
 import { Privacy } from './components/Privacy';
+import { OpenSource } from './components/OpenSource';
 import { Products } from './components/Products';
 import { Research } from './components/Research';
 import { WhyNotLLM } from './components/WhyNotLLM';
@@ -51,6 +52,7 @@ export default function App() {
         <Marquee />
         <Manifesto />
         <Products />
+        <OpenSource />
         <WhyNotLLM />
         <Research />
         <Fund />

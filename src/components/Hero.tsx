@@ -22,7 +22,7 @@ export function Hero() {
         <Corner className="bottom-0 right-0 rotate-180" />
       </div>
 
-      <div className="container-x relative flex min-h-[100svh] flex-col justify-between pb-14 pt-28 md:pt-36">
+      <div className="container-x relative flex min-h-[100svh] flex-col justify-between pb-14 pt-32 md:pt-40">
         <div className="max-w-6xl">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}

@@ -35,6 +35,14 @@ export const site = {
     email: 'engg@basethesis.com',
   },
 
+  announcement: {
+    tag: 'New open-source release',
+    title: 'Pebble Swarm: Open Decentral Swarm Intelligence for Humankind',
+    short: 'New open source: Pebble Swarm',
+    cta: 'See it',
+    href: '/#open-source',
+  },
+
   nav: [
     { label: 'Research', href: '/#research' },
     { label: 'Products', href: '/#products' },
@@ -154,6 +162,33 @@ export const site = {
         panel: 'animated',
       },
     ] satisfies Product[],
+  },
+
+  openSource: {
+    label: 'Open Source',
+    title: 'Released for everyone.',
+    intro: 'Some of what we build belongs to everyone. We release it openly, with the code, the tests and the known limits in the open too.',
+    items: [
+      {
+        codename: 'OSS.01',
+        name: 'Pebble Swarm',
+        vertical: 'Swarm Intelligence',
+        tagline: 'Open Decentral Swarm Intelligence for Humankind',
+        body: 'Pebble Swarm lets several coding agents (Claude Code, Codex, or a free model on your own computer) work on the same bug or slow program. They share what they tried and what failed, and only a fix that passes hidden tests, which the agents never see, is accepted. Every job ends with a signed result: the patch, the checks and the bill.',
+        note: 'Today it runs on one computer. The aim is a decentral network where anyone can add compute.',
+        license: 'Apache 2.0',
+        version: 'v0.1.0',
+        year: '2026',
+        repo: undefined as string | undefined,
+        video: {
+          src: '/oss/pebble-swarm-world.mp4',
+          poster: '/oss/pebble-swarm-world.jpg',
+          label: 'pebble-swarm · world',
+          meta: '20 s',
+          alt: 'Agents at work on an island, their patches being tested, then thousands of islands',
+        },
+      },
+    ],
   },
 
   whyNotLLM: {

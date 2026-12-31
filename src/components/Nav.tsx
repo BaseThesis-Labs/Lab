@@ -17,6 +17,7 @@ export function Nav() {
         scrolled ? 'backdrop-blur-xl bg-ink-bg/70 border-b border-ink-border' : 'bg-transparent'
       }`}
     >
+      <AnnouncementBar />
       <div className="container-x flex h-14 items-center justify-between">
         <a href="/" className="group flex items-center gap-2 font-mono text-[13px] font-semibold tracking-tight">
           <span className="text-ink-text">{site.brand.wordmark}</span>
@@ -50,5 +51,27 @@ export function Nav() {
         </a>
       </div>
     </header>
+  );
+}
+
+function AnnouncementBar() {
+  const a = site.announcement;
+  return (
+    <a
+      href={a.href}
+      className="group block border-b border-accent/20 bg-accent-soft text-accent transition-colors hover:bg-[#332b1d]"
+    >
+      <div className="container-x flex h-9 items-center justify-center gap-3 font-mono text-[11px] tracking-micro">
+        <span className="hidden shrink-0 items-center gap-2 uppercase sm:inline-flex">
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent" />
+          {a.tag}
+        </span>
+        <span className="hidden h-3 w-px bg-accent/30 sm:block" />
+        <span className="truncate text-ink-text sm:hidden">{a.short}</span>
+        <span className="hidden truncate text-ink-text sm:inline">{a.title}</span>
+        <span className="hidden shrink-0 uppercase md:inline">{a.cta}</span>
+        <span className="shrink-0 transition-transform group-hover:translate-x-0.5">→</span>
+      </div>
+    </a>
   );
 }
