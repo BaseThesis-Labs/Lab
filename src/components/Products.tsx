@@ -11,6 +11,7 @@ const statusStyle: Record<string, { pill: string; dot?: string }> = {
   'Now Live': { pill: 'border-accent/40 text-accent', dot: 'bg-accent' },
   'Research Preview': { pill: 'border-accent/40 text-accent' },
   'Private Beta': { pill: 'border-ink-border text-ink-text' },
+  'Open Source': { pill: 'border-accent/40 text-accent', dot: 'bg-accent' },
   'In Development': { pill: 'border-ink-border text-ink-muted' },
 };
 
@@ -52,12 +53,11 @@ export function Products() {
                       {p.url ? (
                         <a
                           href={p.url}
-                          target="_blank"
-                          rel="noreferrer"
+                          {...(p.url.startsWith('/') ? {} : { target: '_blank', rel: 'noreferrer' })}
                           className="group/cta inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-micro text-ink-text transition-colors hover:text-accent"
                         >
-                          <span>Visit {p.url.replace(/^https?:\/\//, '')}</span>
-                          <span className="transition-transform group-hover/cta:translate-x-0.5">↗</span>
+                          <span>{p.url.startsWith('/') ? `Visit ${p.name}` : `Visit ${p.url.replace(/^https?:\/\//, '')}`}</span>
+                          <span className="transition-transform group-hover/cta:translate-x-0.5">{p.url.startsWith('/') ? '→' : '↗'}</span>
                         </a>
                       ) : (
                         <span className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-micro text-accent">
@@ -101,6 +101,17 @@ function ProductPanel({ product }: { product: Product }) {
   }
   if (product.panel === 'coverage' && product.coverage) {
     return <PrimeCoverage coverage={product.coverage} />;
+  }
+
+  if (product.panel === 'image' && product.image) {
+    const { src, alt, label, meta } = product.image;
+    return (
+      <a href={product.url} className="block h-full p-4 md:p-6">
+        <VizFrame label={label} meta={meta} className="h-full">
+          <img src={src} alt={alt} loading="lazy" className="block h-[220px] w-full object-cover md:h-[280px]" />
+        </VizFrame>
+      </a>
+    );
   }
 
   const viz = VIZ[product.name];

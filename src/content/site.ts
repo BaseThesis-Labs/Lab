@@ -13,7 +13,8 @@ export interface Product {
   version: string;
   year: string;
   url?: string;
-  panel: 'stats' | 'coverage' | 'animated';
+  panel: 'stats' | 'coverage' | 'animated' | 'image';
+  image?: { src: string; alt: string; label: string; meta: string };
   stats?: {
     label: string;
     cells: ProductStatCell[];
@@ -36,11 +37,11 @@ export const site = {
   },
 
   announcement: {
-    tag: 'New open-source release',
-    title: 'Pebble Swarm: Open Decentral Swarm Intelligence for Humankind',
-    short: 'New open source: Pebble Swarm',
+    tag: 'New from the lab',
+    title: 'Pebble: collective intelligence for humans and agents',
+    short: 'New: Pebble, for humans and agents',
     cta: 'See it',
-    href: '/#open-source',
+    href: '/pebble/',
   },
 
   nav: [
@@ -96,7 +97,7 @@ export const site = {
 
   products: {
     label: '01 / Products',
-    intro: 'When research clears the bar, we spin it into a product with a small, obsessive team. Four are underway — two are live.',
+    intro: 'When research clears the bar, we spin it into a product with a small, obsessive team. Five are underway — two are live.',
     items: [
       {
         codename: 'P.01',
@@ -160,6 +161,23 @@ export const site = {
         year: '2024',
         url: 'https://moltcode.io',
         panel: 'animated',
+      },
+      {
+        codename: 'P.05',
+        name: 'Pebble',
+        vertical: 'Humans and Agents',
+        body: 'Infrastructure and products that bring the work of people and AI agents together. The first is Pebble Swarm, an open-source team of coding agents for your project.',
+        status: 'Open Source',
+        version: 'V0.2',
+        year: '2026',
+        url: '/pebble/',
+        panel: 'image',
+        image: {
+          src: '/products/pebble.webp',
+          alt: 'Pebbles, crabs and starfish on a beach with shallow water',
+          label: 'pebble · beach',
+          meta: 'humans + agents',
+        },
       },
     ] satisfies Product[],
   },
